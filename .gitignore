@@ -17,3 +17,7 @@ frontend/dist/
 
 # Local agent session data
 .mlai/
+
+backend/.venv/
+frontend/node_modules/
+backend/data/*.db

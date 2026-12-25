@@ -1,0 +1,437 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #030712;
+  --deep: #0b162c;
+  --surface: rgba(10, 18, 34, 0.72);
+  --line: rgba(56, 189, 248, 0.22);
+  --ink: #f8fafc;
+  --ink-2: #94a3b8;
+  --muted: #74849b;
+  --optimal: #2dd4bf;
+  --caution: #f59e0b;
+  --overload: #f43f5e;
+  --sim: #a78bfa;
+  --holo: #38bdf8;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: 'Space Grotesk', Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.35);
+  color: #f8fafc;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #74849b;
+}
+
+select option {
+  background: #0b1424;
+  color: #f8fafc;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(56, 189, 248, 0.75);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .card {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.22);
+    background: rgba(10, 18, 34, 0.72);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 12px 40px rgba(0, 0, 0, 0.35);
+  }
+  .frost {
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: rgba(6, 12, 24, 0.8);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 48px rgba(0, 0, 0, 0.55);
+  }
+  /* Tactical corner reticles on HUD panels */
+  .hud-corners::before,
+  .hud-corners::after {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    border-color: rgba(56, 189, 248, 0.65);
+    z-index: 1;
+  }
+  .hud-corners::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1.5px solid;
+    border-left: 1.5px solid;
+    border-top-left-radius: 8px;
+  }
+  .hud-corners::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 1.5px solid;
+    border-right: 1.5px solid;
+    border-bottom-right-radius: 8px;
+  }
+  .num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control border border-line bg-[rgba(13,26,48,0.7)] px-3 py-1.5 text-[13px] font-medium text-ink transition hover:border-holo/60 hover:bg-[rgba(20,40,72,0.8)] hover:shadow-holo-soft disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control border border-holo/70 px-3 py-1.5 text-[13px] font-semibold text-[#03111c] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+    background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+  .btn-sim {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-control border px-3 py-1.5 text-[13px] font-semibold text-[#0d0620] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+    border-color: rgba(167, 139, 250, 0.7);
+    background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+    box-shadow: 0 0 18px rgba(167, 139, 250, 0.42);
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium;
+  }
+  .label {
+    @apply text-[10.5px] font-medium uppercase tracking-[0.14em] text-muted;
+  }
+  .field {
+    @apply rounded-lg border border-line bg-[#0a1528] px-2.5 py-1.5 text-[12.5px] text-ink outline-none transition focus:border-holo/70 focus:shadow-holo-soft;
+  }
+}
+
+/* ---------- Glowing tactile range sliders ---------- */
+input[type='range'].holo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type='range'].holo-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--slider-accent, #38bdf8) 0%,
+    var(--slider-accent, #38bdf8) var(--fill, 50%),
+    rgba(148, 163, 184, 0.22) var(--fill, 50%),
+    rgba(148, 163, 184, 0.22) 100%
+  );
+}
+input[type='range'].holo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2px solid var(--slider-accent, #38bdf8);
+  box-shadow: 0 0 12px var(--slider-glow, rgba(56, 189, 248, 0.65));
+  transition: transform 0.15s ease;
+}
+input[type='range'].holo-slider:hover::-webkit-slider-thumb,
+input[type='range'].holo-slider:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+input[type='range'].holo-slider::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.22);
+}
+input[type='range'].holo-slider::-moz-range-progress {
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--slider-accent, #38bdf8);
+}
+input[type='range'].holo-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #f8fafc;
+  border: 2px solid var(--slider-accent, #38bdf8);
+  box-shadow: 0 0 12px var(--slider-glow, rgba(56, 189, 248, 0.65));
+}
+
+/* ---------- Sonar pulse for live / anomaly indicators ---------- */
+@keyframes sonar-ring {
+  0% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0.6;
+  }
+  70% {
+    box-shadow: 0 0 0 9px currentColor;
+    opacity: 0;
+  }
+  100% {
+    box-shadow: 0 0 0 0 currentColor;
+    opacity: 0;
+  }
+}
+.sonar {
+  position: relative;
+  animation: sonar-ring 2s ease-out infinite;
+}
+
+/* ---------- Ambient backplate animations ---------- */
+@keyframes grid-drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 48px 48px, 48px 48px;
+  }
+}
+@keyframes vignette-breathe {
+  0%,
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes scan-sweep {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+}
+@keyframes ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.atmo-vignette {
+  background: radial-gradient(ellipse 62% 58% at 50% 44%, #0b162c 0%, rgba(11, 22, 44, 0.6) 38%, rgba(3, 7, 18, 0) 72%);
+  animation: vignette-breathe 9s ease-in-out infinite;
+}
+.atmo-grid {
+  background-image: linear-gradient(rgba(56, 189, 248, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-drift 14s linear infinite;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 85%);
+}
+
+/* ---------- Thin dark scrollbars ---------- */
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.25);
+  border-radius: 9999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(56, 189, 248, 0.45);
+}
+
+/* ---------- Reduced motion mode ---------- */
+.motion-reduced *,
+.motion-reduced *::before,
+.motion-reduced *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+.motion-reduced .atmo-grid,
+.motion-reduced .atmo-vignette {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sonar,
+  .atmo-grid,
+  .atmo-vignette {
+    animation: none !important;
+  }
+}
+
+/* ---------- Mobile HUD, touch targets & GPU motion ---------- */
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+
+.btn,
+.btn-primary,
+.btn-sim,
+.chip,
+.preset-chip,
+.quick-chip,
+.tap {
+  transform: translateZ(0);
+  transition-property: transform, opacity, border-color, background-color, color, box-shadow;
+  transition-duration: 180ms;
+}
+.btn:active,
+.btn-primary:active,
+.btn-sim:active,
+.chip:active,
+.preset-chip:active,
+.quick-chip:active,
+.tap:active {
+  transform: scale(0.97);
+}
+
+.holo-scanlines {
+  background: repeating-linear-gradient(to bottom, rgba(148, 197, 255, 0.04) 0 1px, transparent 1px 4px);
+  overflow: hidden;
+}
+.holo-scanlines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -40%;
+  height: 40%;
+  background: linear-gradient(to bottom, transparent, rgba(56, 189, 248, 0.09), transparent);
+  animation: holo-scan 7s linear infinite;
+  will-change: transform;
+}
+@keyframes holo-scan {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 350%, 0);
+  }
+}
+
+.holo-skeleton {
+  background: linear-gradient(135deg, rgba(13, 26, 48, 0.85), rgba(8, 16, 32, 0.85));
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 16px;
+  animation: holo-pulse 1.4s ease-in-out infinite;
+}
+@keyframes holo-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@media (max-width: 1023px), (pointer: coarse) {
+  .card,
+  .frost {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(160deg, rgba(13, 24, 46, 0.95), rgba(6, 12, 24, 0.93));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 20px rgba(0, 0, 0, 0.35);
+  }
+  .btn,
+  .btn-primary,
+  .btn-sim,
+  .chip,
+  .preset-chip,
+  .quick-chip,
+  .tap {
+    min-height: 44px;
+  }
+  .tap {
+    min-width: 44px;
+  }
+  input[type='range'].holo-slider {
+    height: 44px;
+  }
+  input[type='range'].holo-slider::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -8px;
+  }
+  input[type='range'].holo-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
+  .atmo-grid,
+  .atmo-vignette {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .holo-scanlines::after {
+    animation: none !important;
+  }
+}
